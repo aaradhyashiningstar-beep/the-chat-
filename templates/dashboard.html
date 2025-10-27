@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="row">
+  <div class="col-md-8">
+    <h4>Stories</h4>
+    <div class="d-flex gap-2 mb-3">
+      {% for s in stories %}
+        <div class="text-center">
+          <img class="story-thumb" src="{{ s.photo_path }}" alt="story" />
+          <div class="small">{{ s.user.username if s.user else 'User' }}</div>
+        </div>
+      {% else %}
+        <div class="text-muted">No stories</div>
+      {% endfor %}
+    </div>
+
+    <h4>Create Post</h4>
+    <form method="post" action="{{ url_for('create_post') }}" enctype="multipart/form-data">
+      <textarea class="form-control mb-2" name="text" placeholder="Write something..."></textarea>
+      <div class="mb-2">
+        <input type="file" name="photo" accept="image/*" />
+      </div>
+      <div class="mb-2">
+        <input type="text" name="external_url" class="form-control" placeholder="Share a video link (YouTube/Instagram/Facebook)" />
+      </div>
+      <button class="btn btn-success">Post</button>
+    </form>
+
+    <hr/>
+
+    <h4>Feed</h4>
+    {% for p in posts %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <b>{{ p.user.username if p.user else 'User' }}</b> <small class="text-muted">{{ p.created_at }}</small>
+          <p>{{ p.text }}</p>
+          {% if p.photo_path %}
+            <img class="post-photo" src="{{ p.photo_path }}" alt="photo" />
+          {% endif %}
+          {% if p.external_url %}
+            <div class="mt-2">{{ p.external_url|embed_html|safe }}</div>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="text-muted">No posts yet</div>
+    {% endfor %}
+  </div>
+
+  <div class="col-md-4">
+    <h5>Friends</h5>
+    <ul class="list-group mb-3">
+      {% for f in friends %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          {{ f.username }}
+          <a href="{{ url_for('inbox', other_id=f.id) }}" class="btn btn-sm btn-primary">Chat</a>
+        </li>
+      {% else %}
+        <li class="list-group-item text-muted">No friends</li>
+      {% endfor %}
+    </ul>
+
+    <h5>Friend Requests</h5>
+    <ul class="list-group mb-3">
+      {% for r in fr_received %}
+        <li class="list-group-item">
+          From: {{ r.from_user_id }} <!-- we kept it simple; you can join for username -->
+          <form method="post" action="{{ url_for('respond_request', fr_id=r.id) }}">
+            <button name="action" value="accept" class="btn btn-sm btn-success">Accept</button>
+            <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+          </form>
+        </li>
+      {% else %}
+        <li class="list-group-item text-muted">No incoming requests</li>
+      {% endfor %}
+    </ul>
+
+    <h5>Add Story</h5>
+    <form method="post" action="{{ url_for('create_story') }}" enctype="multipart/form-data">
+      <input type="file" name="photo" accept="image/*" class="form-control mb-2" required />
+      <input type="text" name="text" class="form-control mb-2" placeholder="Caption (optional)"/>
+      <input type="number" name="duration_hours" class="form-control mb-2" value="24" min="1" />
+      <button class="btn btn-primary">Add Story</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

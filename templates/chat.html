@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block body %}
+<h4>Chat with {{ other.username }}</h4>
+<div id="chatbox" class="chat-box mb-2">
+  {% for m in messages %}
+    <div><b>{{ 'You' if m.sender_id==current_user.id else other.username }}</b>: {{ m.text }}</div>
+  {% endfor %}
+</div>
+
+<div class="input-group">
+  <input id="msg" class="form-control" placeholder="Type a message..." />
+  <button id="sendBtn" class="btn btn-primary">Send</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Connect Socket.IO
+  const socket = io();
+  const otherId = {{ other.id }};
+  const chatbox = document.getElementById('chatbox');
+  socket.emit('join_private', { other_id: otherId });
+
+  socket.on('new_private_message', (data) => {
+    // Only append if message belongs to this conversation
+    const sid = data.sender_id;
+    const rid = data.receiver_id;
+    if ((sid === otherId && rid === {{ current_user.id }}) || (sid === {{ current_user.id }} && rid === otherId)) {
+      const el = document.createElement('div');
+      el.innerHTML = '<b>' + (data.sender_id === {{ current_user.id }} ? 'You' : '{{ other.username }}') + '</b>: ' + data.text;
+      chatbox.appendChild(el);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+  });
+
+  document.getElementById('sendBtn').onclick = () => {
+    const val = document.getElementById('msg').value.trim();
+    if (!val) return;
+    socket.emit('private_message', { other_id: otherId, text: val });
+    document.getElementById('msg').value = '';
+  };
+
+  window.addEventListener('beforeunload', () => {
+    socket.emit('leave_private', { other_id: otherId });
+  });
+</script>
+{% endblock %}

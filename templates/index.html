@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="row">
+  <div class="col-md-6 offset-md-3 text-center">
+    <h1>Welcome to The Chat</h1>
+    <p>Public social chat — create an account, add friends, chat privately, post stories and share reels.</p>
+    <a class="btn btn-primary me-2" href="{{ url_for('register') }}">Register</a>
+    <a class="btn btn-secondary" href="{{ url_for('login') }}">Login</a>
+  </div>
+</div>
+{% endblock %}
